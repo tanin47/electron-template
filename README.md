@@ -1,5 +1,9 @@
 # ElectronTemplate
 
+[![Test (Mac)](https://github.com/tanin47/electron-template/actions/workflows/test-mac.yml/badge.svg?branch=main)](https://github.com/tanin47/electron-template/actions/workflows/test-mac.yml)
+[![Test (Windows)](https://github.com/tanin47/electron-template/actions/workflows/test-windows.yml/badge.svg?branch=main)](https://github.com/tanin47/electron-template/actions/workflows/test-windows.yml)
+[![Test (Linux)](https://github.com/tanin47/electron-template/actions/workflows/test-linux.yml/badge.svg?branch=main)](https://github.com/tanin47/electron-template/actions/workflows/test-linux.yml)
+
 A template for starting an Electron desktop app with everything already set up:
 
 - [TypeScript](https://www.typescriptlang.org)
