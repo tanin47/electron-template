@@ -87,15 +87,42 @@ The release tag must match the version in `package.json`, e.g. `v1.0.0`.
 
 ### Secrets
 
-| Secret | Used for |
-| --- | --- |
-| `BASE64_DEV_APP_CERT`, `BASE64_DEV_APP_PRIVATE_KEY` | Developer ID Application certificate and key for signing the Mac release |
-| `BASE64_MAC_DEV_APP_CERT`, `BASE64_MAC_DEV_APP_PRIVATE_KEY` | Mac App Distribution certificate and key for the App Store build |
-| `BASE64_MAC_DEV_INSTALL_CERT`, `BASE64_MAC_DEV_INSTALL_PRIVATE_KEY` | Mac Installer Distribution certificate and key for the App Store package |
-| `APPLE_EMAIL`, `APPLE_APP_SPECIFIC_PASSWORD` | Notarizing and uploading to TestFlight |
-| `SSL_COM_USERNAME`, `SSL_COM_PASSWORD`, `SSL_COM_TOTP_SECRET` | Signing the Windows installer with SSL.com |
-| `APTABASE_APP_KEY` | Analytics |
-| `SNAPCRAFT_STORE_CREDENTIALS` | Publishing the snap (disabled by default) |
+Add these under **Settings → Secrets and variables → Actions → Repository secrets**.
+
+| Secret | Used by | What it is |
+| --- | --- | --- |
+| `DEVELOPER_ID_CERTIFICATE_P12_BASE64` | `release.yml` | The Developer ID `.p12`, base64-encoded (see below) |
+| `DEVELOPER_ID_CERTIFICATE_PASSWORD` | `release.yml` | The password you set when exporting that `.p12` |
+| `APP_STORE_CERTIFICATES_P12_BASE64` | `publish-mac-testflight.yml` | The Mac App Store `.p12`, base64-encoded (see below) |
+| `APP_STORE_CERTIFICATES_PASSWORD` | `publish-mac-testflight.yml` | The password you set when exporting that `.p12` |
+| `APPLE_EMAIL`, `APPLE_APP_SPECIFIC_PASSWORD` | Both | Your Apple ID and an [app-specific password](https://support.apple.com/en-us/102654), for notarizing and uploading to TestFlight |
+| `SSL_COM_USERNAME`, `SSL_COM_PASSWORD`, `SSL_COM_TOTP_SECRET` | `release.yml` | Signing the Windows installer with SSL.com |
+| `APTABASE_APP_KEY` | All builds | Analytics |
+| `SNAPCRAFT_STORE_CREDENTIALS` | `release.yml` | Publishing the snap (disabled by default) |
+
+#### Exporting the Mac certificates
+
+Create the certificates in your Apple Developer account and install them on your Mac first. Then, for each `.p12`:
+
+1. Open **Keychain Access** and go to **login → My Certificates**.
+2. Select the certificates listed below. Expand each one to check that its private key is underneath; without it, signing fails.
+3. Right-click the selection, choose **Export Items…**, save as a `.p12`, and set a password. That password is the `*_PASSWORD` secret.
+
+| `.p12` | Certificates to export | Used for |
+| --- | --- | --- |
+| Developer ID (1 certificate) | `Developer ID Application: <Name> (<Team ID>)` | Signing the DMGs and ZIPs for direct download |
+| Mac App Store (2 certificates, exported together into one `.p12`) | `3rd Party Mac Developer Application: <Name> (<Team ID>)` (Mac App Distribution) and `3rd Party Mac Developer Installer: <Name> (<Team ID>)` (Mac Installer Distribution) | Signing the app, and signing the `.pkg` uploaded to TestFlight |
+
+Encode each `.p12` in base64 and copy it to the clipboard:
+
+```sh
+base64 -i developer-id.p12 | pbcopy
+base64 -i app-store.p12 | pbcopy
+```
+
+Paste the result as the `*_P12_BASE64` secret, then delete the `.p12` files.
+
+The TestFlight build also needs the provisioning profile at `assets/embedded.provisionprofile`.
 
 ### Making it your own
 
