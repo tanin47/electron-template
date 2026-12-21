@@ -21,6 +21,11 @@
 
 - Use [Phosphor icons](https://phosphoricons.com) via the icon font in `src/renderer/assets/phosphor`, e.g. `<i class="ph ph-file-csv"></i>`. Only the regular weight (`ph`) is loaded, imported in `src/renderer/index.svelte`. Size icons with font-size utilities (`text-base`) and color them with text color utilities. Don't hand-write SVG icons or use text glyphs like `✕`/`+`.
 
+## Error reporting
+
+- Errors are reported to GlitchTip through `@sentry/electron`. Report caught errors with `reportError` from `src/main/errorReporting.ts` or `src/renderer/errorReporting.ts`, and register IPC handlers with `handle` so their errors are reported.
+- Error reports are masked before they're sent. To decode a masked error message, or to triage an error from GlitchTip, follow `ERROR_MESSAGE.md`.
+
 ## Tests
 
 - Run `npm run package` before end-to-end tests so they use the current app.

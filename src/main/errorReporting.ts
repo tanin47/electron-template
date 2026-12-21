@@ -1,0 +1,95 @@
+import * as Sentry from '@sentry/electron/main'
+import type { ErrorEvent } from '@sentry/electron/main'
+import { ipcMain, type IpcMainInvokeEvent } from 'electron'
+import { isKnownError } from '../common/knownErrors'
+import { isReported, markReported } from '../common/reportedErrors'
+
+declare const SENTRY_ENVIRONMENT: string
+
+const REMOVED_INTEGRATIONS = new Set([
+  'SentryMinidump',
+  // GlitchTip doesn't support sessions
+  'MainProcessSession',
+  'Console',
+  'LocalVariables',
+  'LocalVariablesAsync',
+  'ElectronNet',
+  'NodeFetch',
+])
+
+const KEPT_BREADCRUMB_CATEGORIES = new Set(['electron', 'child-process'])
+const DROPPED_BREADCRUMB_MESSAGES = new Set(['screen.display-metrics-changed'])
+
+export function maskText(text: string): string {
+  return text.replace(/[A-Za-z0-9]|[^\x00-\x7F]/gu, (char) => {
+    if (/[A-Z]/.test(char)) return 'A'
+    if (/[a-z]/.test(char)) return 'a'
+    if (/\p{Nd}/u.test(char)) return 'N'
+    if (/\p{Lu}|\p{Lt}/u.test(char)) return 'U'
+    return 'u'
+  })
+}
+
+function maskPath(path: string): string {
+  return path.startsWith('app:///') || path.startsWith('node:') ? path : maskText(path)
+}
+
+export function scrub(event: ErrorEvent): ErrorEvent {
+  if (event.message) event.message = maskText(event.message)
+  for (const exception of event.exception?.values ?? []) {
+    if (exception.value) exception.value = maskText(exception.value)
+    for (const frame of exception.stacktrace?.frames ?? []) {
+      delete frame.vars
+      if (frame.filename) frame.filename = maskPath(frame.filename)
+      if (frame.abs_path) frame.abs_path = maskPath(frame.abs_path)
+    }
+  }
+  event.breadcrumbs = event.breadcrumbs?.filter((breadcrumb) =>
+    KEPT_BREADCRUMB_CATEGORIES.has(breadcrumb.category ?? '') && !DROPPED_BREADCRUMB_MESSAGES.has(breadcrumb.message ?? ''))
+  delete event.extra
+  delete event.request
+  delete event.user
+  delete event.server_name
+  return event
+}
+
+export function initializeErrorReporting(): void {
+  Sentry.init({
+    enabled: SENTRY_ENVIRONMENT === 'production',
+    environment: SENTRY_ENVIRONMENT,
+    dsn: 'https://0123456789abcdef0123456789abcdef@glitchtip.example.com/1',
+    includeServerName: false,
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      httpHeaders: false,
+      httpBodies: [],
+      urlQueryParams: false,
+      graphQL: { document: false, variables: false },
+      genAI: { inputs: false, outputs: false },
+      mcp: { inputs: false, outputs: false },
+      databaseQueryData: false,
+      queues: false,
+    },
+    integrations: (defaults) => defaults.filter((integration) => !REMOVED_INTEGRATIONS.has(integration.name)),
+    beforeSend: scrub,
+  })
+}
+
+export function reportError(source: string, error: unknown, tags: Record<string, string> = {}): void {
+  console.error(source, error)
+  if (isKnownError(error) || isReported(error)) return
+  Sentry.captureException(error, { tags: { ...tags, source } })
+  markReported(error)
+}
+
+export function handle(channel: string, listener: (event: IpcMainInvokeEvent, ...args: any[]) => unknown): void {
+  ipcMain.handle(channel, async (event, ...args) => {
+    try {
+      return await listener(event, ...args)
+    } catch (error) {
+      reportError(`Failed to handle ${channel}`, error)
+      throw error
+    }
+  })
+}
