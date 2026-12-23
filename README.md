@@ -98,7 +98,10 @@ Add these under **Settings → Secrets and variables → Actions → Repository 
 | `APPLE_EMAIL`, `APPLE_APP_SPECIFIC_PASSWORD` | Both | Your Apple ID and an [app-specific password](https://support.apple.com/en-us/102654), for notarizing and uploading to TestFlight |
 | `SSL_COM_USERNAME`, `SSL_COM_PASSWORD`, `SSL_COM_TOTP_SECRET` | `release.yml` | Signing the Windows installer with SSL.com |
 | `APTABASE_APP_KEY` | All builds | Analytics |
+| `SENTRY_AUTH_TOKEN` | All builds | A GlitchTip auth token with the `project:releases` scope, for uploading source maps. Uploading is skipped when it's empty |
 | `SNAPCRAFT_STORE_CREDENTIALS` | `release.yml` | Publishing the snap (disabled by default) |
+
+Error reporting goes to GlitchTip. Replace the placeholder DSN in `src/main/errorReporting.ts`, and the placeholder server URL, organization and project slugs in `webpack.sentry.ts`, with yours. Errors are only reported from production builds, which the release workflows make by setting `SENTRY_ENVIRONMENT`.
 
 #### Exporting the Mac certificates
 

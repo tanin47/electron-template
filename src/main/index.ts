@@ -1,7 +1,10 @@
 import { app, BrowserWindow } from 'electron'
+import { initializeErrorReporting } from './errorReporting'
 
 declare const MAIN_WINDOW_WEBPACK_ENTRY: string
 declare const MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY: string
+
+initializeErrorReporting()
 
 const createWindow = () => {
   const win = new BrowserWindow({
