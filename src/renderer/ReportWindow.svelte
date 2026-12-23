@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import type { PendingReport } from '../common/types'
+  import { track } from './tracking'
   import './assets/phosphor/regular/style.css'
   import './app.css'
 
@@ -45,6 +46,7 @@
     try {
       await window.electrontemplate.sendErrorReport({ ...pending, email: replyTo, message: message.trim() })
       sent = true
+      track(pending.error === null ? 'feedback_sent' : 'error_report_sent')
     } catch (error) {
       sendError = sendErrorText(error)
     } finally {

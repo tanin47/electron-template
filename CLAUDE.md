@@ -29,6 +29,11 @@
 - `window.electrontemplate.openFeedback()` and Help → Send Feedback… open the same window without an error, for feedback. The message is required there.
 - Error reports are masked before they're sent. To decode a masked error message, or to triage an error from GlitchTip, follow `ERROR_MESSAGE.md`.
 
+## Usage tracking
+
+- Track usage with `track` from `src/main/tracking.ts` or `src/renderer/tracking.ts`. It's sent to Aptabase only when `APTABASE_APP_KEY` is set at build time.
+- Keep events anonymous: only send properties that can't identify the user or reveal their data, like counts, enum values, and an error's class and code via `errorDetails`. Never send error messages, file paths or user input.
+
 ## Tests
 
 - Run `npm run package` before end-to-end tests so they use the current app.
