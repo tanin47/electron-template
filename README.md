@@ -12,8 +12,20 @@ A template for starting an Electron desktop app with everything already set up:
 - [Phosphor icons](https://phosphoricons.com)
 - [Electron Forge](https://www.electronforge.io) with Webpack for building, packaging and making installers
 - End-to-end tests with [WebdriverIO](https://webdriver.io) and Jasmine
+- Code signing and notarization on Mac, and code signing on Windows
+- Publishing to the Mac App Store's TestFlight
+- Reporting masked errors ([read more](https://tanin.nanakorn.com/a-slightly-crazy-way-to-report-errors-from-a-desktop-app-while-keeping-privacy-high/)), and letting users submit an error unmasked or send feedback
+- Integration with [GlitchTip](https://glitchtip.com) for errors and [Aptabase](https://aptabase.com) for usage analytics
 
 GitHub Actions workflows are included for testing, releasing, publishing to TestFlight, and code signing on Mac and Windows.
+
+## Privacy
+
+The template is very pro privacy:
+
+- Usage is reported anonymously with [Aptabase](https://aptabase.com), which can be self-hosted. Events carry only non-identifying properties, like a crash's error class and code, never user data or error messages. Tracking is off unless `APTABASE_APP_KEY` is set at build time.
+- Errors are masked before they leave the user's machine, then sent to [GlitchTip](https://glitchtip.com), which is Sentry-compatible and can be self-hosted. Every letter and digit is replaced by its character class, so a message keeps its shape but not its content, e.g. `ENOENT: no such file or directory, open '/Users/name/report.csv'` becomes `AAAAAA: aa aaaa aaaa aa aaaaaaaaa, aaaa '/Aaaaa/aaaa/aaaaaa.aaa'`. Local variables, request data, the user and the machine name are dropped too. See [`ERROR_MESSAGE.md`](ERROR_MESSAGE.md) for how to decode them.
+- An error is sent unmasked only when the user chooses to report it. They see the full error first and can add an email and a message, both optional. Feedback from Help → Send Feedback… works the same way.
 
 ## Develop locally
 
@@ -97,9 +109,11 @@ Add these under **Settings → Secrets and variables → Actions → Repository 
 | `APP_STORE_CERTIFICATES_PASSWORD` | `publish-mac-testflight.yml` | The password you set when exporting that `.p12` |
 | `APPLE_EMAIL`, `APPLE_APP_SPECIFIC_PASSWORD` | Both | Your Apple ID and an [app-specific password](https://support.apple.com/en-us/102654), for notarizing and uploading to TestFlight |
 | `SSL_COM_USERNAME`, `SSL_COM_PASSWORD`, `SSL_COM_TOTP_SECRET` | `release.yml` | Signing the Windows installer with SSL.com |
-| `APTABASE_APP_KEY` | All builds | Analytics |
+| `APTABASE_APP_KEY` | All builds | The Aptabase app key. Usage tracking is off when it's empty |
 | `SENTRY_AUTH_TOKEN` | All builds | A GlitchTip auth token with the `project:releases` scope, for uploading source maps. Uploading is skipped when it's empty |
 | `SNAPCRAFT_STORE_CREDENTIALS` | `release.yml` | Publishing the snap (disabled by default) |
+
+Usage goes to Aptabase. If you self-host it, replace the placeholder host in `src/main/tracking.ts` with yours; it's only used for self-hosted app keys (`A-SH-…`).
 
 Error reporting goes to GlitchTip. Replace the placeholder DSN in `src/main/errorReporting.ts`, and the placeholder server URL, organization and project slugs in `webpack.sentry.ts`, with yours. Errors are only reported from production builds, which the release workflows make by setting `SENTRY_ENVIRONMENT`.
 

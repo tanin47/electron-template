@@ -3,11 +3,14 @@ import { initializeErrorReporting } from './errorReporting'
 import { initializeMenu } from './menu'
 import { initializeReportWindow } from './reportWindow'
 import { failStartup, initializeStartupErrors } from './startupError'
+import { initializeTracking, track, trackCrashes } from './tracking'
 
 declare const MAIN_WINDOW_WEBPACK_ENTRY: string
 declare const MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY: string
 
 initializeErrorReporting()
+initializeTracking()
+trackCrashes()
 
 const createWindow = () => {
   const win = new BrowserWindow({
@@ -31,6 +34,7 @@ app.whenReady().then(() => {
   initializeStartupErrors()
   initializeMenu()
   createWindow()
+  track('app_started')
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
