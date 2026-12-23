@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: sunset;
+}
+
+button:not(:disabled),
+a[href] {
+  cursor: pointer;
+}

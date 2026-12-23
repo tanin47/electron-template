@@ -167,6 +167,15 @@ const config: ForgeConfig = {
               config: preloadConfig,
             },
           },
+          {
+            name: 'report_window',
+            html: './src/renderer/report.html',
+            js: './src/renderer/report.ts',
+            preload: {
+              js: './src/preload.ts',
+              config: preloadConfig,
+            },
+          },
         ],
       },
     }),
