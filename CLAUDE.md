@@ -24,6 +24,9 @@
 ## Error reporting
 
 - Errors are reported to GlitchTip through `@sentry/electron`. Report caught errors with `reportError` from `src/main/errorReporting.ts` or `src/renderer/errorReporting.ts`, and register IPC handlers with `handle` so their errors are reported.
+- Report errors that stop the app from starting with `failStartup` from `src/main/startupError.ts`, so the user sees them in an error dialog. In the renderer, call `window.electrontemplate.showStartupError`.
+- To let the user report an error shown in the app, call `window.electrontemplate.openErrorReport({ source, error })`. It opens the report window, which sends the error unmasked with the user's optional email and message.
+- `window.electrontemplate.openFeedback()` and Help → Send Feedback… open the same window without an error, for feedback. The message is required there.
 - Error reports are masked before they're sent. To decode a masked error message, or to triage an error from GlitchTip, follow `ERROR_MESSAGE.md`.
 
 ## Tests

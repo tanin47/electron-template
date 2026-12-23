@@ -23,6 +23,12 @@ So word lengths, casing, digit counts, punctuation, quotes, parentheses and line
 
 - `source`: the first argument to `reportError`, e.g. `Failed to handle <channel>` for an error thrown by an IPC handler registered with `handle`. It isn't masked, so it tells you where the error was caught.
 
+## User reports
+
+When a user clicks Report on an error and sends it, the event isn't masked. It has the tag `user-report:true`, the exception type `UserReport`, the user's email as the event's user if they gave one, and their optional message in the `report` context. The exception's value is the full error the user saw, including its stack. Reports are grouped by the error's first line. Read the message as is; there's nothing to decode. A report without a user is anonymous.
+
+Feedback from Help → Send Feedback… is also sent unmasked, as an info-level message event (not an exception) with the tags `user-report:true` and `source:Feedback`, the user's email as the event's user if they gave one, and their message as the event's message.
+
 ## How to decode
 
 1. Find where the error was caught from the `source` tag and the stack trace.
